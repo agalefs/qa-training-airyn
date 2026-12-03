@@ -33,10 +33,15 @@
   * **When** the return is finalized,
   * **Then** the `$45.00` damage charge is deducted from the `$60.00` deposit, and the invoice reflects `$45.00` retained and `$15.00` deposit refunded.
 
-* **AC-06 (Contractor Credit Account & Damage Exceeding Deposit):**
-  * **Given** a pilot contractor account has a `$0.00` deposit (or a standard customer has a `$34.00` deposit that is less than a `$120.00` damage charge),
-  * **When** the return is finalized with a `$120.00` damage charge,
-  * **Then** the net balance due (`$120.00` for Contractor credit account; `$86.00` for Standard customer after retaining `$34.00` deposit) is billed on the post-rental invoice.
+* **AC-06a (Contractor Credit Account — `$0.00` Deposit):**
+  * **Given** a pilot contractor account has a `$0.00` deposit and incurs a `$120.00` damage charge upon return,
+  * **When** the return is finalized,
+  * **Then** the full `$120.00` net balance due is billed on the post-rental invoice.
+
+* **AC-06b (Standard Customer — Deposit Less Than Damage Charge):**
+  * **Given** a standard customer has a `$34.00` deposit (less than a `$120.00` damage charge) and incurs a `$120.00` damage charge upon return,
+  * **When** the return is finalized,
+  * **Then** the `$34.00` deposit is retained and the remaining `$86.00` balance is billed on the post-rental invoice.
 
 * **AC-07 (Item Inventory Lock on Severe Damage):**
   * **Given** a counter clerk records damage of type `Mechanical` or `Total Loss` upon return,
@@ -73,7 +78,8 @@
 | **AC-03** | Amount validation (`$0.01`–`$10,000.00`, max 2 decimals) | `TI-520-03`, `TI-520-04` | Two-sided BVA on amount (`$0.00`, `$0.01`, `$10,000.00`, `$10,000.01`) & 3-decimal `$12.345` (`BVA`, `EP`). | **Covered** |
 | **AC-04** | Mandatory pairing of damage type and amount | `TI-520-05` | Decision table test: Type selected + blank amount; blank type + `$25.00` amount (`DT`). | **Covered** |
 | **AC-05** | Deposit offset when `deposit > damage` (`$60` dep, `$45` dmg) | `TI-520-06` | Retail customer return with `$45.00` damage; verify `$15.00` deposit refund & `$45.00` retained (`DT`, `BVA`). | **Covered** |
-| **AC-06** | Contractor `$0` deposit & damage exceeding deposit (`$120` dmg) | `TI-520-07`, `TI-520-08` | Pilot contractor (`$0` dep) + `$120` damage; Retail (`$34` dep) + `$120` damage (`$86` due); exact tie `$34 = $34` (`DT`, `BVA`). | **Covered** |
+| **AC-06a** | Contractor `$0` deposit billed full `$120` damage | `TI-520-07` | Pilot contractor (`$0` dep) + `$120` damage billed on post-rental invoice (`DT`, `BVA`). | **Covered** |
+| **AC-06b** | Standard deposit (`$34`) `<` damage (`$120`) bills `$86` net due | `TI-520-08` | Retail (`$34` dep) + `$120` damage (`$86` due); exact tie `$34 = $34` (`DT`, `BVA`). | **Covered** |
 | **AC-07** | Item status set to `Maintenance` for `Mechanical` / `Total Loss` | `TI-520-09` | Return heavy item with `Total Loss`; verify item is blocked from new rentals in `RR-501` (`ST`, Integration). | **Covered** |
 | **AC-08** | Damage fields read-only once rental is `Returned` | `TI-520-10` | Attempt UI edit and direct API call to alter damage on a closed `Returned` rental (`ST`, Security/API). | **Covered** |
 | *Gap* | *Monthly report inclusion (Change #4) for post-rental damage revenue* | *None yet* | *Pending confirmation on whether damage fees appear under per-item revenue in the Monthly Report.* | **No Test Yet** |
