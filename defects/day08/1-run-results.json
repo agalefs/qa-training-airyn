@@ -1,0 +1,3436 @@
+{
+  "collection": {
+    "_": {
+      "postman_id": "26069ac7-8891-4b45-9f0a-aef37e6d879d",
+      "exporter_id": "60058378",
+      "collection_link": "https://go.postman.co/collection/60058378-26069ac7-8891-4b45-9f0a-aef37e6d879d?source=collection_link"
+    },
+    "item": [
+      {
+        "id": "2c05b3b0-8ebf-43ea-a86d-7fd5125bb115",
+        "name": "1. Login as admin",
+        "request": {
+          "url": {
+            "path": [
+              "auth",
+              "login"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\r\n    \"username\": \"admin\",\r\n    \"password\": \"Admin#2026\"\r\n}"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "ee50d071-e439-47c5-82da-1535d74babbc",
+              "type": "text/javascript",
+              "packages": {},
+              "exec": [
+                "pm.test('Admin login succeeds', function () {",
+                "    pm.response.to.have.status(200);",
+                "    const data = pm.response.json();",
+                "    const token = data.token || data.accessToken;",
+                "    pm.expect(token).to.be.a('string').and.not.be.empty;",
+                "    pm.environment.set('adminToken', token);",
+                "    console.log('Logged in, token saved');",
+                "});",
+                "",
+                "",
+                ""
+              ],
+              "_lastExecutionId": "237b8d0a-eb26-4fca-bcc1-72cee01cff0e"
+            }
+          }
+        ]
+      },
+      {
+        "id": "f68cee12-e819-4d45-ac29-4cf8865e7d2f",
+        "name": "2. Reset sandbox state",
+        "request": {
+          "url": {
+            "path": [
+              "test",
+              "reset"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer {{adminToken}}"
+            }
+          ],
+          "method": "POST"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "b0461cff-0d1e-4fd7-907c-21372bdb4d85",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Reset succeeds', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });",
+                "console.log('Sandbox reset completed');"
+              ],
+              "_lastExecutionId": "fb3f4208-7079-4644-9956-db1e93b5af59"
+            }
+          }
+        ]
+      },
+      {
+        "id": "6210b9d0-08c4-46ca-be24-87524deda286",
+        "name": "3. Create rental (C-1, I-2, 1 day)",
+        "request": {
+          "url": {
+            "path": [
+              "rentals"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer {{adminToken}}"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "X-Test-Now",
+              "value": "2026-11-05T12:00:00Z"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\r\n    \"customerId\": \"C-1\",\r\n    \"itemId\": \"I-2\",\r\n    \"startDate\": \"2026-11-06\",\r\n    \"days\": 1\r\n}"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "94517e74-c08d-4637-bd0d-84eeeb571075",
+              "type": "text/javascript",
+              "packages": {},
+              "exec": [
+                "pm.test('Created 200/201', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                "const body = pm.response.json();",
+                "const id = body.id || body.rentalId || (body.rental && body.rental.id);",
+                "pm.collectionVariables.set('rentalId', id);",
+                "console.log('Created rentalId:', id, body);"
+              ],
+              "_lastExecutionId": "1baabc7b-862b-4d93-b986-1cd7a687e92d"
+            }
+          }
+        ]
+      },
+      {
+        "id": "dfe57e40-d0bd-48f5-92ee-a0b3fa43b007",
+        "name": "4. Move rental to Active",
+        "request": {
+          "url": {
+            "path": [
+              "rentals",
+              "{{rentalId}}",
+              "status"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer {{adminToken}}"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "X-Test-Now",
+              "value": "2026-11-06T15:00:00Z"
+            }
+          ],
+          "method": "PATCH",
+          "body": {
+            "mode": "raw",
+            "raw": "{\r\n    \"status\": \"Active\"\r\n}"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "4622ea5d-7908-4e9e-b6fd-ad672118c9ca",
+              "type": "text/javascript",
+              "packages": {},
+              "exec": [
+                "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                "console.log('Moved to Active:', pm.response.json());"
+              ],
+              "_lastExecutionId": "b2a71e34-b05c-4d4a-ab45-7a5f9c017486"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ba676210-6dbb-4afb-8bdd-a0da8a98620b",
+        "name": "5. Invoice check while Active",
+        "request": {
+          "url": {
+            "path": [
+              "rentals",
+              "{{rentalId}}",
+              "invoice"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer {{adminToken}}"
+            },
+            {
+              "key": "X-Test-Now",
+              "value": "2026-11-06T15:00:00Z"
+            }
+          ],
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "a7992e00-9562-4bd5-a3b0-90339f9fece6",
+              "type": "text/javascript",
+              "exec": [
+                "const inv = pm.response.json();",
+                "const expectedBal = Number((inv.rentalTotal - inv.deposit + inv.lateFee).toFixed(2));",
+                "console.log('Active invoice:', inv, 'expectedBal:', expectedBal);",
+                "pm.test('Rule I1 balance formula holds (Active)', function () {",
+                "  pm.expect(Number(inv.balance)).to.eql(expectedBal);",
+                "});"
+              ],
+              "_lastExecutionId": "83e28c5c-a062-4c04-ad24-4b62ebb08bbe"
+            }
+          }
+        ]
+      },
+      {
+        "id": "25b9b338-8803-425b-b542-af5f570000d0",
+        "name": "6. Return late (1 day late -> lateFee 12.75)",
+        "request": {
+          "url": {
+            "path": [
+              "rentals",
+              "{{rentalId}}",
+              "return"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer {{adminToken}}"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "X-Test-Now",
+              "value": "2026-11-08T02:00:00Z"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"returnedAt\":\"2026-11-08T02:00:00Z\"}"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "53e669db-9e2c-4ae6-83cc-05c70103e670",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Return 200', function () { pm.response.to.have.status(200); });",
+                "console.log('Return response:', pm.response.json());"
+              ],
+              "_lastExecutionId": "87a47f91-175e-405d-b453-674866fe057f"
+            }
+          }
+        ]
+      },
+      {
+        "id": "89e33384-7dfb-4374-a97b-46ab1f964195",
+        "name": "7. Invoice check #1 after Return",
+        "request": {
+          "url": {
+            "path": [
+              "rentals",
+              "{{rentalId}}",
+              "invoice"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer {{adminToken}}"
+            },
+            {
+              "key": "X-Test-Now",
+              "value": "2026-11-08T02:00:00Z"
+            }
+          ],
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "e699bf3c-df53-436f-9606-bcd81e829b1e",
+              "type": "text/javascript",
+              "exec": [
+                "const inv = pm.response.json();",
+                "const expectedBal = Number((inv.rentalTotal - inv.deposit + inv.lateFee).toFixed(2));",
+                "console.log('Post-return invoice #1:', inv, 'expectedBal:', expectedBal);",
+                "pm.test('Rule I1 balance matches rentalTotal - deposit + lateFee', function () {",
+                "  pm.expect(Number(inv.balance)).to.eql(expectedBal);",
+                "});"
+              ],
+              "_lastExecutionId": "80a317a9-8ba2-441f-97f9-f75a3a15277e"
+            }
+          }
+        ]
+      },
+      {
+        "id": "061ff803-5086-4e7a-84ee-2d65cf2542dd",
+        "name": "8. Invoice check #2 after Return (repeat read)",
+        "request": {
+          "url": {
+            "path": [
+              "rentals",
+              "{{rentalId}}",
+              "invoice"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer {{adminToken}}"
+            },
+            {
+              "key": "X-Test-Now",
+              "value": "2026-11-10T02:00:00Z"
+            }
+          ],
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "7751f6fd-4f79-4ff6-ad50-091d23e10fbf",
+              "type": "text/javascript",
+              "exec": [
+                "const inv = pm.response.json();",
+                "const expectedBal = Number((inv.rentalTotal - inv.deposit + inv.lateFee).toFixed(2));",
+                "console.log('Post-return invoice #2:', inv, 'expectedBal:', expectedBal);",
+                "pm.test('Rule I1 balance matches on repeat read', function () {",
+                "  pm.expect(Number(inv.balance)).to.eql(expectedBal);",
+                "});"
+              ],
+              "_lastExecutionId": "193f25cc-7371-4b87-af66-5f13e6317145"
+            }
+          }
+        ]
+      },
+      {
+        "id": "28d0e237-ef60-497e-89df-deecb260a7a5",
+        "name": "9. Waive late fee",
+        "request": {
+          "url": {
+            "path": [
+              "rentals",
+              "{{rentalId}}",
+              "late-fee"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer {{adminToken}}"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "PATCH",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"waive\":true,\"reason\":\"Customer goodwill waiver\"}"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "9dde0024-042d-4469-b0f4-70ea21cf118c",
+              "type": "text/javascript",
+              "exec": [
+                "console.log('Waive response:', pm.response.code, pm.response.text());"
+              ],
+              "_lastExecutionId": "045d2527-9846-41d4-827e-3db629fe9ec7"
+            }
+          }
+        ]
+      },
+      {
+        "id": "e4e695de-4ba9-409e-a0a1-8d85448bec72",
+        "name": "10. Invoice check after Waiver",
+        "request": {
+          "url": {
+            "path": [
+              "rentals",
+              "{{rentalId}}",
+              "invoice"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer {{adminToken}}"
+            }
+          ],
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "abef27c3-b70b-467d-8ca3-c7add7c8b90a",
+              "type": "text/javascript",
+              "exec": [
+                "const inv = pm.response.json();",
+                "const expectedBal = Number((inv.rentalTotal - inv.deposit + inv.lateFee).toFixed(2));",
+                "console.log('Post-waiver invoice:', inv, 'expectedBal:', expectedBal);",
+                "pm.test('Rule I1 waived lateFee is 0 and balance matches', function () {",
+                "  pm.expect(Number(inv.lateFee)).to.eql(0);",
+                "  pm.expect(Number(inv.balance)).to.eql(expectedBal);",
+                "});"
+              ],
+              "_lastExecutionId": "f45cdfa9-e17c-4afd-b7fd-7d237d3e0d1d"
+            }
+          }
+        ]
+      }
+    ],
+    "event": [],
+    "variable": [
+      {
+        "type": "any",
+        "value": "http://localhost:4020",
+        "key": "baseUrl"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "adminToken"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "rentalId"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "Id"
+      }
+    ],
+    "info": {
+      "_postman_id": "26069ac7-8891-4b45-9f0a-aef37e6d879d",
+      "name": "Day 8 - Invoice Isolation (GET /rentals/:id/invoice)",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    }
+  },
+  "environment": {
+    "_": {
+      "postman_variable_scope": "environment",
+      "postman_exported_at": "2026-12-03T11:20:01.972Z",
+      "postman_exported_using": "Postman/12.39.4"
+    },
+    "id": "cd1a497f-4b5e-4eb7-8030-96238e45b42a",
+    "name": "New Environment",
+    "values": [
+      {
+        "type": "any",
+        "value": "http://localhost:4020",
+        "key": "baseUrl"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "username-ana"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "password-ana"
+      },
+      {
+        "type": "any",
+        "value": "http://localhost:4020",
+        "key": "anaToken"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "Id"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "day1RentalId"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "day30RentalId"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "username-ben"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "password-ben"
+      },
+      {
+        "type": "any",
+        "value": "tok-admin-rylxom",
+        "key": "adminToken"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "clerkToken1"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "benToken"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "auditorToken"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "createdRentalId"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "benRentalId"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "anaRentalId"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "clerkToken"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "lateRentalId"
+      }
+    ]
+  },
+  "globals": {
+    "id": "f2b51440-37c0-4ae8-a0b4-ecfaf5763121",
+    "values": []
+  },
+  "run": {
+    "stats": {
+      "iterations": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "items": {
+        "total": 10,
+        "pending": 0,
+        "failed": 0
+      },
+      "scripts": {
+        "total": 10,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 10,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 10,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 10,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 9,
+        "pending": 0,
+        "failed": 0
+      },
+      "testScripts": {
+        "total": 10,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseAverage": 4.6,
+      "responseMin": 1,
+      "responseMax": 34,
+      "responseSd": 9.820386957752737,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1796298164617,
+      "completed": 1796298165536
+    },
+    "executions": [
+      {
+        "cursor": {
+          "position": 0,
+          "iteration": 0,
+          "length": 10,
+          "cycles": 1,
+          "empty": false,
+          "eof": false,
+          "bof": true,
+          "cr": false,
+          "ref": "624d59b2-e200-46d3-baa2-231c049bb50f",
+          "httpRequestId": "f345276a-2eee-4b19-bf9f-e7740c22853c"
+        },
+        "item": {
+          "id": "2c05b3b0-8ebf-43ea-a86d-7fd5125bb115",
+          "name": "1. Login as admin",
+          "request": {
+            "url": {
+              "path": [
+                "auth",
+                "login"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\": \"admin\",\r\n    \"password\": \"Admin#2026\"\r\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "ee50d071-e439-47c5-82da-1535d74babbc",
+                "type": "text/javascript",
+                "packages": {},
+                "exec": [
+                  "pm.test('Admin login succeeds', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    const token = data.token || data.accessToken;",
+                  "    pm.expect(token).to.be.a('string').and.not.be.empty;",
+                  "    pm.environment.set('adminToken', token);",
+                  "    console.log('Logged in, token saved');",
+                  "});",
+                  "",
+                  "",
+                  ""
+                ],
+                "_lastExecutionId": "237b8d0a-eb26-4fca-bcc1-72cee01cff0e"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "4020",
+            "path": [
+              "auth",
+              "login"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "86627df8-6826-4fef-996b-06347938324a",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:4020",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "60",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\r\n    \"username\": \"admin\",\r\n    \"password\": \"Admin#2026\"\r\n}"
+          }
+        },
+        "response": {
+          "id": "933f0001-0ae1-4e5a-bd7e-30d0a3b12618",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Thu, 03 Dec 2026 11:42:44 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              116,
+              111,
+              107,
+              101,
+              110,
+              34,
+              58,
+              34,
+              116,
+              111,
+              107,
+              45,
+              97,
+              100,
+              109,
+              105,
+              110,
+              45,
+              114,
+              121,
+              108,
+              120,
+              111,
+              109,
+              34,
+              44,
+              34,
+              114,
+              111,
+              108,
+              101,
+              34,
+              58,
+              34,
+              97,
+              100,
+              109,
+              105,
+              110,
+              34,
+              44,
+              34,
+              99,
+              117,
+              115,
+              116,
+              111,
+              109,
+              101,
+              114,
+              73,
+              100,
+              34,
+              58,
+              110,
+              117,
+              108,
+              108,
+              44,
+              34,
+              101,
+              120,
+              112,
+              105,
+              114,
+              101,
+              115,
+              65,
+              116,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              54,
+              45,
+              49,
+              50,
+              45,
+              48,
+              51,
+              84,
+              49,
+              50,
+              58,
+              49,
+              50,
+              58,
+              52,
+              52,
+              46,
+              54,
+              54,
+              51,
+              90,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 34,
+          "responseSize": 100
+        },
+        "id": "2c05b3b0-8ebf-43ea-a86d-7fd5125bb115",
+        "assertions": [
+          {
+            "assertion": "Admin login succeeds",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "a10f1c50-4e2b-425b-984f-30db760daf41",
+          "length": 10,
+          "cycles": 1,
+          "position": 1,
+          "iteration": 0,
+          "httpRequestId": "cff25022-3363-441d-9cb8-5090da08c85c"
+        },
+        "item": {
+          "id": "f68cee12-e819-4d45-ac29-4cf8865e7d2f",
+          "name": "2. Reset sandbox state",
+          "request": {
+            "url": {
+              "path": [
+                "test",
+                "reset"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "method": "POST"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "b0461cff-0d1e-4fd7-907c-21372bdb4d85",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reset succeeds', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });",
+                  "console.log('Sandbox reset completed');"
+                ],
+                "_lastExecutionId": "fb3f4208-7079-4644-9956-db1e93b5af59"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "4020",
+            "path": [
+              "test",
+              "reset"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer tok-admin-rylxom"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "a3382343-9e0c-4050-887d-eb51c6012588",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:4020",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "0",
+              "system": true
+            }
+          ],
+          "method": "POST"
+        },
+        "response": {
+          "id": "16c50d2c-8f3d-41cc-9969-f471b550dac3",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Thu, 03 Dec 2026 11:42:44 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              114,
+              101,
+              115,
+              101,
+              116,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 2,
+          "responseSize": 18
+        },
+        "id": "f68cee12-e819-4d45-ac29-4cf8865e7d2f",
+        "assertions": [
+          {
+            "assertion": "Reset succeeds",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "2b70dbd3-9505-4979-a577-0adb25664e96",
+          "length": 10,
+          "cycles": 1,
+          "position": 2,
+          "iteration": 0,
+          "httpRequestId": "17881024-fbbb-43cc-9daf-1cd0ad96d360"
+        },
+        "item": {
+          "id": "6210b9d0-08c4-46ca-be24-87524deda286",
+          "name": "3. Create rental (C-1, I-2, 1 day)",
+          "request": {
+            "url": {
+              "path": [
+                "rentals"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Test-Now",
+                "value": "2026-11-05T12:00:00Z"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"customerId\": \"C-1\",\r\n    \"itemId\": \"I-2\",\r\n    \"startDate\": \"2026-11-06\",\r\n    \"days\": 1\r\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "94517e74-c08d-4637-bd0d-84eeeb571075",
+                "type": "text/javascript",
+                "packages": {},
+                "exec": [
+                  "pm.test('Created 200/201', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const body = pm.response.json();",
+                  "const id = body.id || body.rentalId || (body.rental && body.rental.id);",
+                  "pm.collectionVariables.set('rentalId', id);",
+                  "console.log('Created rentalId:', id, body);"
+                ],
+                "_lastExecutionId": "1baabc7b-862b-4d93-b986-1cd7a687e92d"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "4020",
+            "path": [
+              "rentals"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer tok-admin-rylxom"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "X-Test-Now",
+              "value": "2026-11-05T12:00:00Z"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "050dbfa4-6b63-4767-b2bd-e8728a29cb75",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:4020",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "99",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\r\n    \"customerId\": \"C-1\",\r\n    \"itemId\": \"I-2\",\r\n    \"startDate\": \"2026-11-06\",\r\n    \"days\": 1\r\n}"
+          }
+        },
+        "response": {
+          "id": "002024ee-e997-471d-8920-b0b8bb891645",
+          "status": "Created",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Thu, 03 Dec 2026 11:42:44 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              34,
+              82,
+              45,
+              49,
+              48,
+              48,
+              54,
+              34,
+              44,
+              34,
+              99,
+              117,
+              115,
+              116,
+              111,
+              109,
+              101,
+              114,
+              73,
+              100,
+              34,
+              58,
+              34,
+              67,
+              45,
+              49,
+              34,
+              44,
+              34,
+              105,
+              116,
+              101,
+              109,
+              73,
+              100,
+              34,
+              58,
+              34,
+              73,
+              45,
+              50,
+              34,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              82,
+              101,
+              115,
+              101,
+              114,
+              118,
+              101,
+              100,
+              34,
+              44,
+              34,
+              115,
+              116,
+              97,
+              114,
+              116,
+              68,
+              97,
+              116,
+              101,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              54,
+              45,
+              49,
+              49,
+              45,
+              48,
+              54,
+              34,
+              44,
+              34,
+              100,
+              97,
+              121,
+              115,
+              34,
+              58,
+              49,
+              44,
+              34,
+              100,
+              97,
+              105,
+              108,
+              121,
+              82,
+              97,
+              116,
+              101,
+              34,
+              58,
+              56,
+              53,
+              44,
+              34,
+              114,
+              101,
+              110,
+              116,
+              97,
+              108,
+              84,
+              111,
+              116,
+              97,
+              108,
+              34,
+              58,
+              56,
+              53,
+              44,
+              34,
+              100,
+              101,
+              112,
+              111,
+              115,
+              105,
+              116,
+              34,
+              58,
+              49,
+              55,
+              44,
+              34,
+              100,
+              117,
+              101,
+              65,
+              116,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              54,
+              45,
+              49,
+              49,
+              45,
+              48,
+              55,
+              84,
+              50,
+              51,
+              58,
+              48,
+              48,
+              58,
+              48,
+              48,
+              46,
+              48,
+              48,
+              48,
+              90,
+              34,
+              44,
+              34,
+              108,
+              97,
+              116,
+              101,
+              70,
+              101,
+              101,
+              34,
+              58,
+              48,
+              44,
+              34,
+              108,
+              97,
+              116,
+              101,
+              70,
+              101,
+              101,
+              87,
+              97,
+              105,
+              118,
+              101,
+              100,
+              34,
+              58,
+              102,
+              97,
+              108,
+              115,
+              101,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 1,
+          "responseSize": 217
+        },
+        "id": "6210b9d0-08c4-46ca-be24-87524deda286",
+        "assertions": [
+          {
+            "assertion": "Created 200/201",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "80c730c0-d3df-440c-8ec7-21c246c13126",
+          "length": 10,
+          "cycles": 1,
+          "position": 3,
+          "iteration": 0,
+          "httpRequestId": "fa9502f7-afbe-4e1d-b4e0-7ea318867be1"
+        },
+        "item": {
+          "id": "dfe57e40-d0bd-48f5-92ee-a0b3fa43b007",
+          "name": "4. Move rental to Active",
+          "request": {
+            "url": {
+              "path": [
+                "rentals",
+                "{{rentalId}}",
+                "status"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Test-Now",
+                "value": "2026-11-06T15:00:00Z"
+              }
+            ],
+            "method": "PATCH",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"status\": \"Active\"\r\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "4622ea5d-7908-4e9e-b6fd-ad672118c9ca",
+                "type": "text/javascript",
+                "packages": {},
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "console.log('Moved to Active:', pm.response.json());"
+                ],
+                "_lastExecutionId": "b2a71e34-b05c-4d4a-ab45-7a5f9c017486"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "4020",
+            "path": [
+              "rentals",
+              "R-1006",
+              "status"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer tok-admin-rylxom"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "X-Test-Now",
+              "value": "2026-11-06T15:00:00Z"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "63ee67fa-cbaa-4792-854f-f0bf029e51b4",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:4020",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "28",
+              "system": true
+            }
+          ],
+          "method": "PATCH",
+          "body": {
+            "mode": "raw",
+            "raw": "{\r\n    \"status\": \"Active\"\r\n}"
+          }
+        },
+        "response": {
+          "id": "5403c6e3-38a2-464c-8d9e-e61d8e59a9a9",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Thu, 03 Dec 2026 11:42:44 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              34,
+              82,
+              45,
+              49,
+              48,
+              48,
+              54,
+              34,
+              44,
+              34,
+              99,
+              117,
+              115,
+              116,
+              111,
+              109,
+              101,
+              114,
+              73,
+              100,
+              34,
+              58,
+              34,
+              67,
+              45,
+              49,
+              34,
+              44,
+              34,
+              105,
+              116,
+              101,
+              109,
+              73,
+              100,
+              34,
+              58,
+              34,
+              73,
+              45,
+              50,
+              34,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              65,
+              99,
+              116,
+              105,
+              118,
+              101,
+              34,
+              44,
+              34,
+              115,
+              116,
+              97,
+              114,
+              116,
+              68,
+              97,
+              116,
+              101,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              54,
+              45,
+              49,
+              49,
+              45,
+              48,
+              54,
+              34,
+              44,
+              34,
+              100,
+              97,
+              121,
+              115,
+              34,
+              58,
+              49,
+              44,
+              34,
+              100,
+              97,
+              105,
+              108,
+              121,
+              82,
+              97,
+              116,
+              101,
+              34,
+              58,
+              56,
+              53,
+              44,
+              34,
+              114,
+              101,
+              110,
+              116,
+              97,
+              108,
+              84,
+              111,
+              116,
+              97,
+              108,
+              34,
+              58,
+              56,
+              53,
+              44,
+              34,
+              100,
+              101,
+              112,
+              111,
+              115,
+              105,
+              116,
+              34,
+              58,
+              49,
+              55,
+              44,
+              34,
+              100,
+              117,
+              101,
+              65,
+              116,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              54,
+              45,
+              49,
+              49,
+              45,
+              48,
+              55,
+              84,
+              50,
+              51,
+              58,
+              48,
+              48,
+              58,
+              48,
+              48,
+              46,
+              48,
+              48,
+              48,
+              90,
+              34,
+              44,
+              34,
+              108,
+              97,
+              116,
+              101,
+              70,
+              101,
+              101,
+              34,
+              58,
+              48,
+              44,
+              34,
+              108,
+              97,
+              116,
+              101,
+              70,
+              101,
+              101,
+              87,
+              97,
+              105,
+              118,
+              101,
+              100,
+              34,
+              58,
+              102,
+              97,
+              108,
+              115,
+              101,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 1,
+          "responseSize": 215
+        },
+        "id": "dfe57e40-d0bd-48f5-92ee-a0b3fa43b007",
+        "assertions": [
+          {
+            "assertion": "Status 200",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "b07174b1-4e05-4aac-af72-c81dde851ac3",
+          "length": 10,
+          "cycles": 1,
+          "position": 4,
+          "iteration": 0,
+          "httpRequestId": "2c43c4e6-1f87-4d2e-8e8a-9597807d4ed8"
+        },
+        "item": {
+          "id": "ba676210-6dbb-4afb-8bdd-a0da8a98620b",
+          "name": "5. Invoice check while Active",
+          "request": {
+            "url": {
+              "path": [
+                "rentals",
+                "{{rentalId}}",
+                "invoice"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "X-Test-Now",
+                "value": "2026-11-06T15:00:00Z"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "a7992e00-9562-4bd5-a3b0-90339f9fece6",
+                "type": "text/javascript",
+                "exec": [
+                  "const inv = pm.response.json();",
+                  "const expectedBal = Number((inv.rentalTotal - inv.deposit + inv.lateFee).toFixed(2));",
+                  "console.log('Active invoice:', inv, 'expectedBal:', expectedBal);",
+                  "pm.test('Rule I1 balance formula holds (Active)', function () {",
+                  "  pm.expect(Number(inv.balance)).to.eql(expectedBal);",
+                  "});"
+                ],
+                "_lastExecutionId": "83e28c5c-a062-4c04-ad24-4b62ebb08bbe"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "4020",
+            "path": [
+              "rentals",
+              "R-1006",
+              "invoice"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer tok-admin-rylxom"
+            },
+            {
+              "key": "X-Test-Now",
+              "value": "2026-11-06T15:00:00Z"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "961e3932-a72a-4f55-b456-d0da7af3e25e",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:4020",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "3e92d1f0-6adb-4f22-87bf-30a321e00273",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Thu, 03 Dec 2026 11:42:45 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              114,
+              101,
+              110,
+              116,
+              97,
+              108,
+              73,
+              100,
+              34,
+              58,
+              34,
+              82,
+              45,
+              49,
+              48,
+              48,
+              54,
+              34,
+              44,
+              34,
+              114,
+              101,
+              110,
+              116,
+              97,
+              108,
+              84,
+              111,
+              116,
+              97,
+              108,
+              34,
+              58,
+              56,
+              53,
+              44,
+              34,
+              100,
+              101,
+              112,
+              111,
+              115,
+              105,
+              116,
+              34,
+              58,
+              49,
+              55,
+              44,
+              34,
+              108,
+              97,
+              116,
+              101,
+              70,
+              101,
+              101,
+              34,
+              58,
+              48,
+              44,
+              34,
+              98,
+              97,
+              108,
+              97,
+              110,
+              99,
+              101,
+              34,
+              58,
+              54,
+              56,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              65,
+              99,
+              116,
+              105,
+              118,
+              101,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 1,
+          "responseSize": 94
+        },
+        "id": "ba676210-6dbb-4afb-8bdd-a0da8a98620b",
+        "assertions": [
+          {
+            "assertion": "Rule I1 balance formula holds (Active)",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "9a644788-2f6e-4d7a-89a6-5437f8ecb91a",
+          "length": 10,
+          "cycles": 1,
+          "position": 5,
+          "iteration": 0,
+          "httpRequestId": "0f6af330-72a1-4d6a-83a1-3dffa6c51771"
+        },
+        "item": {
+          "id": "25b9b338-8803-425b-b542-af5f570000d0",
+          "name": "6. Return late (1 day late -> lateFee 12.75)",
+          "request": {
+            "url": {
+              "path": [
+                "rentals",
+                "{{rentalId}}",
+                "return"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Test-Now",
+                "value": "2026-11-08T02:00:00Z"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"returnedAt\":\"2026-11-08T02:00:00Z\"}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "53e669db-9e2c-4ae6-83cc-05c70103e670",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Return 200', function () { pm.response.to.have.status(200); });",
+                  "console.log('Return response:', pm.response.json());"
+                ],
+                "_lastExecutionId": "87a47f91-175e-405d-b453-674866fe057f"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "4020",
+            "path": [
+              "rentals",
+              "R-1006",
+              "return"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer tok-admin-rylxom"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "X-Test-Now",
+              "value": "2026-11-08T02:00:00Z"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "51cd5edc-d9c4-4c03-b9dd-69c96bb160d9",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:4020",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "37",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"returnedAt\":\"2026-11-08T02:00:00Z\"}"
+          }
+        },
+        "response": {
+          "id": "402c4d56-3a78-48a3-b0df-f50e6be2413b",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Thu, 03 Dec 2026 11:42:45 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              34,
+              82,
+              45,
+              49,
+              48,
+              48,
+              54,
+              34,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              82,
+              101,
+              116,
+              117,
+              114,
+              110,
+              101,
+              100,
+              34,
+              44,
+              34,
+              100,
+              97,
+              121,
+              115,
+              76,
+              97,
+              116,
+              101,
+              34,
+              58,
+              49,
+              44,
+              34,
+              108,
+              97,
+              116,
+              101,
+              70,
+              101,
+              101,
+              34,
+              58,
+              49,
+              50,
+              46,
+              55,
+              53,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 3,
+          "responseSize": 64
+        },
+        "id": "25b9b338-8803-425b-b542-af5f570000d0",
+        "assertions": [
+          {
+            "assertion": "Return 200",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "54009454-59af-4ed1-a8d7-88805ba7b417",
+          "length": 10,
+          "cycles": 1,
+          "position": 6,
+          "iteration": 0,
+          "httpRequestId": "9a88aeeb-7eaf-47d7-abb9-952fb1c42275"
+        },
+        "item": {
+          "id": "89e33384-7dfb-4374-a97b-46ab1f964195",
+          "name": "7. Invoice check #1 after Return",
+          "request": {
+            "url": {
+              "path": [
+                "rentals",
+                "{{rentalId}}",
+                "invoice"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "X-Test-Now",
+                "value": "2026-11-08T02:00:00Z"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "e699bf3c-df53-436f-9606-bcd81e829b1e",
+                "type": "text/javascript",
+                "exec": [
+                  "const inv = pm.response.json();",
+                  "const expectedBal = Number((inv.rentalTotal - inv.deposit + inv.lateFee).toFixed(2));",
+                  "console.log('Post-return invoice #1:', inv, 'expectedBal:', expectedBal);",
+                  "pm.test('Rule I1 balance matches rentalTotal - deposit + lateFee', function () {",
+                  "  pm.expect(Number(inv.balance)).to.eql(expectedBal);",
+                  "});"
+                ],
+                "_lastExecutionId": "80a317a9-8ba2-441f-97f9-f75a3a15277e"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "4020",
+            "path": [
+              "rentals",
+              "R-1006",
+              "invoice"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer tok-admin-rylxom"
+            },
+            {
+              "key": "X-Test-Now",
+              "value": "2026-11-08T02:00:00Z"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "c24ca664-a5ff-4d13-8cbd-c14782698580",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:4020",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "ed4aec88-09df-48d7-a774-dba30f195c70",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Thu, 03 Dec 2026 11:42:45 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              114,
+              101,
+              110,
+              116,
+              97,
+              108,
+              73,
+              100,
+              34,
+              58,
+              34,
+              82,
+              45,
+              49,
+              48,
+              48,
+              54,
+              34,
+              44,
+              34,
+              114,
+              101,
+              110,
+              116,
+              97,
+              108,
+              84,
+              111,
+              116,
+              97,
+              108,
+              34,
+              58,
+              56,
+              53,
+              44,
+              34,
+              100,
+              101,
+              112,
+              111,
+              115,
+              105,
+              116,
+              34,
+              58,
+              49,
+              55,
+              44,
+              34,
+              108,
+              97,
+              116,
+              101,
+              70,
+              101,
+              101,
+              34,
+              58,
+              48,
+              44,
+              34,
+              98,
+              97,
+              108,
+              97,
+              110,
+              99,
+              101,
+              34,
+              58,
+              54,
+              56,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              65,
+              99,
+              116,
+              105,
+              118,
+              101,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 1,
+          "responseSize": 94
+        },
+        "id": "89e33384-7dfb-4374-a97b-46ab1f964195",
+        "assertions": [
+          {
+            "assertion": "Rule I1 balance matches rentalTotal - deposit + lateFee",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "79732542-b2b2-443d-ac9c-3e7d0b8c76fe",
+          "length": 10,
+          "cycles": 1,
+          "position": 7,
+          "iteration": 0,
+          "httpRequestId": "04d5443a-c914-41af-8683-8d0da084a953"
+        },
+        "item": {
+          "id": "061ff803-5086-4e7a-84ee-2d65cf2542dd",
+          "name": "8. Invoice check #2 after Return (repeat read)",
+          "request": {
+            "url": {
+              "path": [
+                "rentals",
+                "{{rentalId}}",
+                "invoice"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "X-Test-Now",
+                "value": "2026-11-10T02:00:00Z"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "7751f6fd-4f79-4ff6-ad50-091d23e10fbf",
+                "type": "text/javascript",
+                "exec": [
+                  "const inv = pm.response.json();",
+                  "const expectedBal = Number((inv.rentalTotal - inv.deposit + inv.lateFee).toFixed(2));",
+                  "console.log('Post-return invoice #2:', inv, 'expectedBal:', expectedBal);",
+                  "pm.test('Rule I1 balance matches on repeat read', function () {",
+                  "  pm.expect(Number(inv.balance)).to.eql(expectedBal);",
+                  "});"
+                ],
+                "_lastExecutionId": "193f25cc-7371-4b87-af66-5f13e6317145"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "4020",
+            "path": [
+              "rentals",
+              "R-1006",
+              "invoice"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer tok-admin-rylxom"
+            },
+            {
+              "key": "X-Test-Now",
+              "value": "2026-11-10T02:00:00Z"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "4355b603-70e3-4f36-a31c-ab5c0a910f0c",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:4020",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "9c8b5de1-0e7d-4449-89a5-c18e5092027f",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Thu, 03 Dec 2026 11:42:45 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              114,
+              101,
+              110,
+              116,
+              97,
+              108,
+              73,
+              100,
+              34,
+              58,
+              34,
+              82,
+              45,
+              49,
+              48,
+              48,
+              54,
+              34,
+              44,
+              34,
+              114,
+              101,
+              110,
+              116,
+              97,
+              108,
+              84,
+              111,
+              116,
+              97,
+              108,
+              34,
+              58,
+              56,
+              53,
+              44,
+              34,
+              100,
+              101,
+              112,
+              111,
+              115,
+              105,
+              116,
+              34,
+              58,
+              49,
+              55,
+              44,
+              34,
+              108,
+              97,
+              116,
+              101,
+              70,
+              101,
+              101,
+              34,
+              58,
+              48,
+              44,
+              34,
+              98,
+              97,
+              108,
+              97,
+              110,
+              99,
+              101,
+              34,
+              58,
+              54,
+              56,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              65,
+              99,
+              116,
+              105,
+              118,
+              101,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 1,
+          "responseSize": 94
+        },
+        "id": "061ff803-5086-4e7a-84ee-2d65cf2542dd",
+        "assertions": [
+          {
+            "assertion": "Rule I1 balance matches on repeat read",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "0987736f-fce1-427d-a988-e23ef2e8bc4d",
+          "length": 10,
+          "cycles": 1,
+          "position": 8,
+          "iteration": 0,
+          "httpRequestId": "01ed260b-e02d-4aac-b5b8-4920d41230be"
+        },
+        "item": {
+          "id": "28d0e237-ef60-497e-89df-deecb260a7a5",
+          "name": "9. Waive late fee",
+          "request": {
+            "url": {
+              "path": [
+                "rentals",
+                "{{rentalId}}",
+                "late-fee"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"waive\":true,\"reason\":\"Customer goodwill waiver\"}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "9dde0024-042d-4469-b0f4-70ea21cf118c",
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('Waive response:', pm.response.code, pm.response.text());"
+                ],
+                "_lastExecutionId": "045d2527-9846-41d4-827e-3db629fe9ec7"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "4020",
+            "path": [
+              "rentals",
+              "R-1006",
+              "late-fee"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer tok-admin-rylxom"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "955a7594-4776-4f21-b561-06e90cf39989",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:4020",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "50",
+              "system": true
+            }
+          ],
+          "method": "PATCH",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"waive\":true,\"reason\":\"Customer goodwill waiver\"}"
+          }
+        },
+        "response": {
+          "id": "2a88dc8b-2161-462e-8572-14190d7ad663",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Thu, 03 Dec 2026 11:42:45 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              34,
+              82,
+              45,
+              49,
+              48,
+              48,
+              54,
+              34,
+              44,
+              34,
+              108,
+              97,
+              116,
+              101,
+              70,
+              101,
+              101,
+              87,
+              97,
+              105,
+              118,
+              101,
+              100,
+              34,
+              58,
+              116,
+              114,
+              117,
+              101,
+              44,
+              34,
+              114,
+              101,
+              97,
+              115,
+              111,
+              110,
+              34,
+              58,
+              34,
+              67,
+              117,
+              115,
+              116,
+              111,
+              109,
+              101,
+              114,
+              32,
+              103,
+              111,
+              111,
+              100,
+              119,
+              105,
+              108,
+              108,
+              32,
+              119,
+              97,
+              105,
+              118,
+              101,
+              114,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 1,
+          "responseSize": 72
+        },
+        "id": "28d0e237-ef60-497e-89df-deecb260a7a5"
+      },
+      {
+        "cursor": {
+          "ref": "c9a1f041-d156-4253-9fab-f0a94ff10ee1",
+          "length": 10,
+          "cycles": 1,
+          "position": 9,
+          "iteration": 0,
+          "httpRequestId": "5aeeeb2d-9243-4524-8888-941004531bc5"
+        },
+        "item": {
+          "id": "e4e695de-4ba9-409e-a0a1-8d85448bec72",
+          "name": "10. Invoice check after Waiver",
+          "request": {
+            "url": {
+              "path": [
+                "rentals",
+                "{{rentalId}}",
+                "invoice"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "abef27c3-b70b-467d-8ca3-c7add7c8b90a",
+                "type": "text/javascript",
+                "exec": [
+                  "const inv = pm.response.json();",
+                  "const expectedBal = Number((inv.rentalTotal - inv.deposit + inv.lateFee).toFixed(2));",
+                  "console.log('Post-waiver invoice:', inv, 'expectedBal:', expectedBal);",
+                  "pm.test('Rule I1 waived lateFee is 0 and balance matches', function () {",
+                  "  pm.expect(Number(inv.lateFee)).to.eql(0);",
+                  "  pm.expect(Number(inv.balance)).to.eql(expectedBal);",
+                  "});"
+                ],
+                "_lastExecutionId": "f45cdfa9-e17c-4afd-b7fd-7d237d3e0d1d"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "4020",
+            "path": [
+              "rentals",
+              "R-1006",
+              "invoice"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Authorization",
+              "value": "Bearer tok-admin-rylxom"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "79a250b7-5285-4a2a-801b-110dcec2b571",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:4020",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "5b8c4b0e-deef-4a16-bef3-1676bc1fb40a",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Thu, 03 Dec 2026 11:42:45 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              114,
+              101,
+              110,
+              116,
+              97,
+              108,
+              73,
+              100,
+              34,
+              58,
+              34,
+              82,
+              45,
+              49,
+              48,
+              48,
+              54,
+              34,
+              44,
+              34,
+              114,
+              101,
+              110,
+              116,
+              97,
+              108,
+              84,
+              111,
+              116,
+              97,
+              108,
+              34,
+              58,
+              56,
+              53,
+              44,
+              34,
+              100,
+              101,
+              112,
+              111,
+              115,
+              105,
+              116,
+              34,
+              58,
+              49,
+              55,
+              44,
+              34,
+              108,
+              97,
+              116,
+              101,
+              70,
+              101,
+              101,
+              34,
+              58,
+              48,
+              44,
+              34,
+              98,
+              97,
+              108,
+              97,
+              110,
+              99,
+              101,
+              34,
+              58,
+              54,
+              56,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              65,
+              99,
+              116,
+              105,
+              118,
+              101,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 1,
+          "responseSize": 94
+        },
+        "id": "e4e695de-4ba9-409e-a0a1-8d85448bec72",
+        "assertions": [
+          {
+            "assertion": "Rule I1 waived lateFee is 0 and balance matches",
+            "skipped": false
+          }
+        ]
+      }
+    ],
+    "transfers": {
+      "responseTotal": 1062
+    },
+    "failures": [],
+    "error": null
+  }
+}
