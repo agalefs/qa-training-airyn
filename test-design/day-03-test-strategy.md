@@ -58,6 +58,7 @@
   1. 100% of **P1** test cases executed; **0 open Critical/High (Sev 1–2) defects** (especially any pricing, invoice math, or contractor pilot blockers).
   2. $\ge 95\%$ of **P2** cases executed; all open Medium/Low defects triaged with documented workarounds signed off by PO.
   3. Curated regression pack passes with zero framework-upgrade regressions.
+  4. All Not Run items listed with reason and owner, and accepted by the PO.
 * **What "Not Done" Looks Like (No-Go Triggers):**
   * Any unresolved penny-rounding, tax, deposit-offset, or promo-stacking bug in pricing/invoicing.
   * Unverified framework upgrade impact on any production endpoint or background cron job.
