@@ -39,7 +39,7 @@
 
 | Test Type | Target Areas | Key Techniques & Coverage Focus | Allocation |
 | :--- | :--- | :--- | :---: |
-| **Functional & Financial Math** | #1 (`RR-520`), #2 (`RR-501`), #3 (Promos), #5 (Late fee) | **BVA** (days `6/7`, `13/14`, `30/31`; late days `3/5/6`; rounding `.xx5`), **DT** (contractor × days × promo × damage × deposit), **PW** (checkout options). | **35% (22 hrs)** |
+| **Functional & Financial Math** | #1 (`RR-520`), #2 (`RR-501`), #3 (Promos), #5 (Late fee) | **BVA** (days `6/7`, `13/14`, `30/31`; late days `3/4/5/6`; rounding `.xx5`), **DT** (contractor × days × promo × damage × deposit), **PW** (checkout options). | **35% (22 hrs)** |
 | **API & Integration** | #1, #2, #3, #4, #7, #8 | Direct REST calls on new damage endpoint, framework upgrade smoke across all routes, time-zone cron triggers for 24h email (#7), invoice line-item schema. | **20% (13 hrs)** |
 | **Risk-Based Regression** | #8 (Framework) + Core Flows | Curated 55-case pack covering standard pricing, lifecycle (`RR-502`), checkout (`RR-503`), and auth/session handling post-framework upgrade. | **20% (13 hrs)** |
 | **Exploratory Testing** | #1, #2, #3, #6 | Time-boxed 90-min charters: promo + contractor stacking bypasses, post-return damage edits, stale UI tabs across 12:00 timeout & cancel countdown. | **15% (10 hrs)** |
@@ -71,7 +71,7 @@
 * **Seed Data Required:**
   * **Users:** 2 Counter Clerks, 1 Store Manager, 1 Admin/Auditor (for Monthly Report #4).
   * **Customers:** 3 Pilot Contractor credit accounts (`contractor_credit = true`, `$0` deposit), 3 Standard retail accounts, 1 account with past-due balance.
-  * **Inventory:** Light, Heavy, and Specialty items (`$85.00/day` and rounding-edge rates like `$33.50/day`) in `Available`, `Reserved`, `Active` (overdue 3, 5, and 6 days), and `Maintenance` states.
+  * **Inventory:** Light, Heavy, and Specialty items (`$85.00/day` and rounding-edge rates like `$33.50/day`) in `Available`, `Reserved`, `Active` (overdue 3, 4, 5, and 6 days), and `Maintenance` states.
   * **Promos & History:** Active 10% and 20% promo codes, 1 expired promo code, and $\ge 1$ month of historical rental/damage records for Monthly Report (#4) volume testing.
 
 ---
