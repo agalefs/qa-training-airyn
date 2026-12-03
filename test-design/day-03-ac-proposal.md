@@ -83,7 +83,7 @@
 ## 4. Message to Product Owner (Dana)
 
 **Channel:** Slack / Email (Async — Austin CST vs. Philippines PHT)  
-**Word Count:** 137 words  
+**Word Count:** 150 words  
 
 > Hi Dana,  
 >  
@@ -94,6 +94,6 @@
 > 2. Clerks select one damage type (`Cosmetic`, `Mechanical`, `Missing Parts`, `Total Loss`) and enter `$0.01–$10,000.00`.  
 > 3. `Mechanical` or `Total Loss` moves the item to `Maintenance` instead of `Available`.  
 >  
-> Could you please confirm or adjust these defaults by **Thursday, Nov 19 at 5:00 PM CST** (Friday morning my time)?  
+> Could you please confirm or adjust these defaults by **Thursday, Nov 19 at 5:00 PM CST** (Friday morning my time)? If I don't hear back by then, we will build and test against these defaults.  
 >  
 > Thanks!
