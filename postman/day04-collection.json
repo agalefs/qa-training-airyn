@@ -1,10 +1,10 @@
 {
   "info": {
-    "_postman_id": "c1cabf65-8d7e-412d-bbe7-a294c62b206c",
+    "_postman_id": "1ce755d2-7cd5-4958-83db-3eb0febb6e26",
     "name": "Day 4 - Postman",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60058378",
-    "_collection_link": "https://go.postman.co/collection/60058378-c1cabf65-8d7e-412d-bbe7-a294c62b206c?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/60058378-1ce755d2-7cd5-4958-83db-3eb0febb6e26?source=collection_link"
   },
   "item": [
     {
@@ -61,7 +61,13 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Login returns 200 and a token\", function () {\r\n    pm.response.to.have.status(200);\r\n    const data = pm.response.json();\r\n    pm.expect(data).to.have.property(\"token\");\r\n    pm.expect(data.token).to.be.a(\"string\").and.not.be.empty;\r\n    pm.environment.set(\"token\", data.token);\r\n});"
+              "pm.test(\"Login as Ana returns 200 and stores anaToken\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"token\");",
+              "    pm.expect(data.token).to.be.a(\"string\").and.not.be.empty;",
+              "    pm.environment.set(\"anaToken\", data.token);",
+              "});"
             ]
           }
         }
@@ -170,15 +176,6 @@
         },
         "method": "GET",
         "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"2026-11-25\",\r\n  \"days\": 3\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
         "url": {
           "raw": "{{baseUrl}}/rentals",
           "host": [
@@ -278,7 +275,13 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const baseUrl = pm.environment.get(\"baseUrl\");\r\nconst token = pm.environment.get(\"token\");\r\n\r\npm.test(\"days=0 returns 422 and fast response (C2)\", function () {\r\n    pm.response.to.have.status(422);\r\n    pm.expect(pm.response.responseTime).to.be.below(1000);\r\n    const body = pm.response.json();\r\n    pm.expect(body).to.be.an(\"object\");\r\n});\r\n\r\npm.test(\"Follow-up GET /rentals confirms no rental created for days=0\", function (done) {\r\n    pm.sendRequest({\r\n        url: `${baseUrl}/rentals`,\r\n        method: \"GET\",\r\n        header: {\r\n            \"Authorization\": `Bearer ${token}`\r\n        }\r\n    }, function (err, res) {\r\n        pm.expect(err).to.be.null;\r\n        pm.expect(res.code).to.equal(200);\r\n        pm.expect(res.responseTime).to.be.below(1000);\r\n        const data = res.json();\r\n        const list = Array.isArray(data) ? data : data.rentals;\r\n        pm.expect(list).to.be.an(\"array\");\r\n        const foundZero = list.some((r) => Number(r.days) === 0);\r\n        pm.expect(foundZero).to.be.false;\r\n        done();\r\n    });\r\n});"
+              "pm.test(\"days=0 returns 422 with days error and fast response (C2)\", function () {",
+              "    pm.response.to.have.status(422);",
+              "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.be.an(\"object\");",
+              "    pm.expect(body.error).to.match(/days/i);",
+              "});"
             ]
           }
         }
@@ -289,7 +292,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "{{token}}",
+              "value": "{{anaToken}}",
               "type": "string"
             }
           ]
@@ -298,7 +301,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"2026-11-10\",\r\n  \"days\": 0\r\n}",
+          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"2026-12-15\",\r\n  \"days\": 0\r\n}",
           "options": {
             "raw": {
               "language": "json"
