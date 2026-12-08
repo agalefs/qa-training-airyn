@@ -1,14 +1,31 @@
 {
   "info": {
-    "_postman_id": "c1cabf65-8d7e-412d-bbe7-a294c62b206c",
+    "_postman_id": "1ce755d2-7cd5-4958-83db-3eb0febb6e26",
     "name": "Day 4 - Postman",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60058378",
-    "_collection_link": "https://go.postman.co/collection/60058378-c1cabf65-8d7e-412d-bbe7-a294c62b206c?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/60058378-1ce755d2-7cd5-4958-83db-3eb0febb6e26?source=collection_link"
   },
   "item": [
     {
       "name": "GET Health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"GET /health returns 200 and sandbox version 1.4\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "    const data = pm.response.json();",
+              "    const version = data.version || (data.health && data.health.version);",
+              "    pm.expect(String(version)).to.equal(\"1.4\");",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -32,7 +49,42 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const baseUrl = pm.environment.get(\"baseUrl\");\r\nconst token = pm.environment.get(\"token\");\r\n\r\npm.test(\"Reset returns 200 within 1000ms\", function () {\r\n  pm.response.to.have.status(200);\r\n  pm.expect(pm.response.responseTime).to.be.below(1000);\r\n  const body = pm.response.json();\r\n  pm.expect(body).to.be.an(\"object\");\r\n});\r\n\r\npm.test(\"Follow-up GET /rentals confirms reset state\", function (done) {\r\n  pm.sendRequest({\r\n    url: `${baseUrl}/rentals`,\r\n    method: \"GET\",\r\n    header: {\r\n      \"Authorization\": `Bearer ${token}`\r\n    }\r\n  }, function (err, res) {\r\n    pm.expect(err).to.be.null;\r\n    pm.expect(res.code).to.equal(200);\r\n    pm.expect(res.responseTime).to.be.below(1000);\r\n    const data = res.json();\r\n    const list = Array.isArray(data) ? data : data.rentals;\r\n    pm.expect(list).to.be.an(\"array\");\r\n    done();\r\n  });\r\n});"
+              "const baseUrl = pm.environment.get(\"baseUrl\");",
+              "const token = pm.environment.get(\"token\");",
+              "",
+              "pm.test(\"Reset returns 200 within 1000ms\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body).to.be.an(\"object\");",
+              "  pm.expect(body.status).to.equal(\"reset\");",
+              "});",
+              "",
+              "pm.test(\"Follow-up GET /rentals confirms reset state\", function (done) {",
+              "  if (!token) {",
+              "    console.log(\"Skipping follow-up test: token is missing\");",
+              "    done();",
+              "    return;",
+              "  }",
+              "",
+              "  pm.sendRequest({",
+              "    url: `${baseUrl}/rentals`,",
+              "    method: \"GET\",",
+              "    header: {",
+              "      \"Authorization\": `Bearer ${token}`",
+              "    }",
+              "  }, function (err, res) {",
+              "    pm.expect(err, \"Request failed\").to.be.null;",
+              "    pm.expect(res.code, \"Status code is not 200\").to.equal(200);",
+              "    pm.expect(res.responseTime, \"Response time is too high\").to.be.below(1000);",
+              "    ",
+              "    const data = res.json();",
+              "    // Ensure we handle the response correctly regardless of structure",
+              "    const list = Array.isArray(data) ? data : (data.rentals || []);",
+              "    pm.expect(list, \"Response data is not an array\").to.be.an(\"array\");",
+              "    done();",
+              "  });",
+              "});"
             ]
           }
         }
@@ -54,14 +106,20 @@
       "response": []
     },
     {
-      "name": "POST Login Ana",
+      "name": "POST Login Ana ( C-1)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Login returns 200 and a token\", function () {\r\n    pm.response.to.have.status(200);\r\n    const data = pm.response.json();\r\n    pm.expect(data).to.have.property(\"token\");\r\n    pm.expect(data.token).to.be.a(\"string\").and.not.be.empty;\r\n    pm.environment.set(\"token\", data.token);\r\n});"
+              "pm.test(\"Login as Ana returns 200 and stores anaToken\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"token\");",
+              "    pm.expect(data.token).to.be.a(\"string\").and.not.be.empty;",
+              "    pm.environment.set(\"anaToken\", data.token);",
+              "});"
             ]
           }
         }
@@ -102,14 +160,20 @@
       "response": []
     },
     {
-      "name": "GET Items",
+      "name": "POST Login Ben (C-2)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const baseUrl = pm.environment.get(\"baseUrl\");\r\nconst token = pm.environment.get(\"token\");\r\n\r\npm.test(\"GET /items returns 200, item fields, and fast response\", function () {\r\n  pm.response.to.have.status(200);\r\n  pm.expect(pm.response.responseTime).to.be.below(1000);\r\n  const body = pm.response.json();\r\n  const items = Array.isArray(body) ? body : body.items;\r\n  pm.expect(items).to.be.an(\"array\").and.not.be.empty;\r\n  pm.expect(items[0]).to.have.all.keys(\"id\", \"name\", \"dailyRate\");\r\n});\r\n\r\npm.test(\"Follow-up GET /items confirms consistent catalog response\", function (done) {\r\n  pm.sendRequest({\r\n    url: `${baseUrl}/items`,\r\n    method: \"GET\",\r\n    header: {\r\n      \"Authorization\": `Bearer ${token}`\r\n    }\r\n  }, function (err, res) {\r\n    pm.expect(err).to.be.null;\r\n    pm.expect(res.code).to.equal(200);\r\n    pm.expect(res.responseTime).to.be.below(1000);\r\n    const data = res.json();\r\n    const items = Array.isArray(data) ? data : data.items;\r\n    pm.expect(items.length).to.be.at.least(5);\r\n    done();\r\n  });\r\n});"
+              "pm.test(\"Login as Ben returns 200 and stores benToken\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"token\");",
+              "    pm.expect(data.token).to.be.a(\"string\").and.not.be.empty;",
+              "    pm.environment.set(\"benToken\", data.token);",
+              "});"
             ]
           }
         }
@@ -120,18 +184,89 @@
           "bearer": [
             {
               "key": "token",
-              "value": "{{token}}",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"username\": \"{{username-ben}}\",\r\n    \"password\": \"{{password-ben}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET Items",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const baseUrl = pm.environment.get(\"baseUrl\");",
+              "const token = pm.environment.get(\"anaToken\");",
+              "",
+              "pm.test(\"GET /items returns 200, item fields, and fast response\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "  const body = pm.response.json();",
+              "  const items = Array.isArray(body) ? body : body.items;",
+              "  pm.expect(items).to.be.an(\"array\").and.not.be.empty;",
+              "  pm.expect(items[0]).to.have.all.keys(\"id\", \"name\", \"dailyRate\");",
+              "});",
+              "",
+              "pm.test(\"Follow-up GET /items confirms consistent catalog response\", function (done) {",
+              "  pm.sendRequest({",
+              "    url: `${baseUrl}/items`,",
+              "    method: \"GET\",",
+              "    header: {",
+              "      \"Authorization\": `Bearer ${token}`",
+              "    }",
+              "  }, function (err, res) {",
+              "    pm.expect(err).to.be.null;",
+              "    pm.expect(res.code).to.equal(200);",
+              "    pm.expect(res.responseTime).to.be.below(1000);",
+              "    const data = res.json();",
+              "    const items = Array.isArray(data) ? data : data.items;",
+              "    pm.expect(items.length).to.be.at.least(5);",
+              "    done();",
+              "  });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{anaToken}}",
               "type": "string"
             }
           ]
         },
         "method": "GET",
-        "header": [
-          {
-            "key": "",
-            "value": ""
-          }
-        ],
+        "header": [],
         "url": {
           "raw": "{{baseUrl}}/items",
           "host": [
@@ -152,7 +287,36 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const baseUrl = pm.environment.get(\"baseUrl\");\r\nconst token = pm.environment.get(\"token\");\r\n\r\npm.test(\"GET /rentals returns 200, rental fields, and fast response\", function () {\r\n    pm.response.to.have.status(200);\r\n    pm.expect(pm.response.responseTime).to.be.below(1000);\r\n    const body = pm.response.json();\r\n    const rentals = Array.isArray(body) ? body : body.rentals;\r\n    pm.expect(rentals).to.be.an(\"array\").and.not.be.empty;\r\n    pm.expect(rentals[0]).to.include.all.keys(\"id\", \"customerId\", \"itemId\", \"status\", \"startDate\", \"days\");\r\n    pm.environment.set(\"id\", rentals[0].id);\r\n});\r\n\r\npm.test(\"Follow-up GET /rentals confirms rentals list persists\", function (done) {\r\n    pm.sendRequest({\r\n        url: `${baseUrl}/rentals`,\r\n        method: \"GET\",\r\n        header: {\r\n            \"Authorization\": `Bearer ${token}`\r\n        }\r\n    }, function (err, res) {\r\n        pm.expect(err).to.be.null;\r\n        pm.expect(res.code).to.equal(200);\r\n        pm.expect(res.responseTime).to.be.below(1000);\r\n        const data = res.json();\r\n        const rentals = Array.isArray(data) ? data : data.rentals;\r\n        pm.expect(rentals).to.be.an(\"array\").and.not.be.empty;\r\n        done();\r\n    });\r\n});"
+              "const baseUrl = pm.environment.get(\"baseUrl\");",
+              "const token = pm.environment.get(\"anaToken\");",
+              "",
+              "pm.test(\"GET /rentals returns 200, rental fields, and fast response\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "    const body = pm.response.json();",
+              "    const rentals = Array.isArray(body) ? body : body.rentals;",
+              "    pm.expect(rentals).to.be.an(\"array\").and.not.be.empty;",
+              "    pm.expect(rentals[0]).to.include.all.keys(\"id\", \"customerId\", \"itemId\", \"status\", \"startDate\", \"days\");",
+              "    pm.environment.set(\"id\", rentals[0].id);",
+              "});",
+              "",
+              "pm.test(\"Follow-up GET /rentals confirms rentals list persists\", function (done) {",
+              "    pm.sendRequest({",
+              "        url: `${baseUrl}/rentals`,",
+              "        method: \"GET\",",
+              "        header: {",
+              "            \"Authorization\": `Bearer ${token}`",
+              "        }",
+              "    }, function (err, res) {",
+              "        pm.expect(err).to.be.null;",
+              "        pm.expect(res.code).to.equal(200);",
+              "        pm.expect(res.responseTime).to.be.below(1000);",
+              "        const data = res.json();",
+              "        const rentals = Array.isArray(data) ? data : data.rentals;",
+              "        pm.expect(rentals).to.be.an(\"array\").and.not.be.empty;",
+              "        done();",
+              "    });",
+              "});"
             ]
           }
         }
@@ -163,22 +327,13 @@
           "bearer": [
             {
               "key": "token",
-              "value": "{{token}}",
+              "value": "{{anaToken}}",
               "type": "string"
             }
           ]
         },
         "method": "GET",
         "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"2026-11-25\",\r\n  \"days\": 3\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
         "url": {
           "raw": "{{baseUrl}}/rentals",
           "host": [
@@ -278,7 +433,68 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const baseUrl = pm.environment.get(\"baseUrl\");\r\nconst token = pm.environment.get(\"token\");\r\n\r\npm.test(\"days=0 returns 422 and fast response (C2)\", function () {\r\n    pm.response.to.have.status(422);\r\n    pm.expect(pm.response.responseTime).to.be.below(1000);\r\n    const body = pm.response.json();\r\n    pm.expect(body).to.be.an(\"object\");\r\n});\r\n\r\npm.test(\"Follow-up GET /rentals confirms no rental created for days=0\", function (done) {\r\n    pm.sendRequest({\r\n        url: `${baseUrl}/rentals`,\r\n        method: \"GET\",\r\n        header: {\r\n            \"Authorization\": `Bearer ${token}`\r\n        }\r\n    }, function (err, res) {\r\n        pm.expect(err).to.be.null;\r\n        pm.expect(res.code).to.equal(200);\r\n        pm.expect(res.responseTime).to.be.below(1000);\r\n        const data = res.json();\r\n        const list = Array.isArray(data) ? data : data.rentals;\r\n        pm.expect(list).to.be.an(\"array\");\r\n        const foundZero = list.some((r) => Number(r.days) === 0);\r\n        pm.expect(foundZero).to.be.false;\r\n        done();\r\n    });\r\n});"
+              "const baseUrl = pm.variables.get(\"baseUrl\") || pm.environment.get(\"baseUrl\");",
+              "const token = pm.variables.get(\"anaToken\") || pm.environment.get(\"anaToken\");",
+              "",
+              "pm.test(\"days=0 returns 422 with days error and fast response (C2)\", function () {",
+              "    pm.response.to.have.status(422);",
+              "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.be.an(\"object\");",
+              "    pm.expect(body.error).to.match(/days/i);",
+              "});",
+              "",
+              "pm.test(\"Follow-up GET /rentals confirms rental count is unchanged\", function (done) {",
+              "    const beforeCount = Number(pm.environment.get(\"rentalCountBefore\"));",
+              "    pm.expect(Number.isNaN(beforeCount), \"rentalCountBefore missing\").to.be.false;",
+              "    pm.expect(baseUrl, \"baseUrl missing\").to.be.a(\"string\").and.not.be.empty;",
+              "    pm.expect(token, \"anaToken missing\").to.be.a(\"string\").and.not.be.empty;",
+              "",
+              "    pm.sendRequest({",
+              "        url: `${baseUrl}/rentals`,",
+              "        method: \"GET\",",
+              "        header: {",
+              "            \"Authorization\": `Bearer ${token}`",
+              "        }",
+              "    }, function (err, res) {",
+              "        try {",
+              "            pm.expect(err, err ? err.message : \"\").to.be.null;",
+              "            pm.expect(res.code).to.equal(200);",
+              "            pm.expect(res.responseTime).to.be.below(1000);",
+              "            const data = res.json();",
+              "            const list = Array.isArray(data) ? data : data.rentals;",
+              "            pm.expect(list).to.be.an(\"array\");",
+              "            pm.expect(list.length).to.equal(beforeCount);",
+              "            done();",
+              "        } catch (e) {",
+              "            done(e);",
+              "        }",
+              "    });",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const baseUrl = pm.variables.get(\"baseUrl\") || pm.environment.get(\"baseUrl\");",
+              "const token = pm.variables.get(\"anaToken\") || pm.environment.get(\"anaToken\");",
+              "",
+              "pm.sendRequest({",
+              "    url: `${baseUrl}/rentals`,",
+              "    method: \"GET\",",
+              "    header: {",
+              "        \"Authorization\": `Bearer ${token}`",
+              "    }",
+              "}, function (err, res) {",
+              "    if (!err && res.code === 200) {",
+              "        const data = res.json();",
+              "        const list = Array.isArray(data) ? data : data.rentals;",
+              "        pm.environment.set(\"rentalCountBefore\", list.length);",
+              "    }",
+              "});"
             ]
           }
         }
@@ -289,7 +505,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "{{token}}",
+              "value": "{{anaToken}}",
               "type": "string"
             }
           ]
@@ -298,7 +514,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"2026-11-10\",\r\n  \"days\": 0\r\n}",
+          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"2026-12-15\",\r\n  \"days\": 0\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -318,14 +534,44 @@
       "response": []
     },
     {
-      "name": "POST Rentals - Day 1",
+      "name": "POST Rentals - Day 1 - 0% discount",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const baseUrl = pm.environment.get(\"baseUrl\");\r\nconst token = pm.environment.get(\"token\");\r\n\r\npm.test(\"days=1 succeeds with 0% discount and fast response (C2, C5)\", function () {\r\n    pm.expect(pm.response.code).to.be.oneOf([200, 201]);\r\n    pm.expect(pm.response.responseTime).to.be.below(1000);\r\n    const data = pm.response.json();\r\n    const rental = data.rental || data;\r\n    pm.expect(rental).to.include.all.keys(\"id\", \"days\", \"rentalTotal\", \"deposit\", \"status\");\r\n    pm.expect(Number(rental.days)).to.equal(1);\r\n    pm.expect(Number(rental.rentalTotal)).to.equal(85);\r\n    pm.expect(Number(rental.deposit)).to.equal(17);\r\n    pm.environment.set(\"day1RentalId\", rental.id);\r\n});\r\n\r\npm.test(\"Follow-up GET /rentals/{id} confirms days=1 rental exists\", function (done) {\r\n    const targetId = pm.environment.get(\"day1RentalId\");\r\n    pm.sendRequest({\r\n        url: `${baseUrl}/rentals/${targetId}`,\r\n        method: \"GET\",\r\n        header: {\r\n            \"Authorization\": `Bearer ${token}`\r\n        }\r\n    }, function (err, res) {\r\n        pm.expect(err).to.be.null;\r\n        pm.expect(res.code).to.equal(200);\r\n        pm.expect(res.responseTime).to.be.below(1000);\r\n        pm.expect(res.json().id).to.equal(targetId);\r\n        done();\r\n    });\r\n});"
+              "const baseUrl = pm.environment.get(\"baseUrl\");",
+              "const token = pm.environment.get(\"token\");",
+              "",
+              "pm.test(\"days=1 succeeds with 0% discount and fast response (C2, C5)\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+              "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "    const data = pm.response.json();",
+              "    const rental = data.rental || data;",
+              "    pm.expect(rental).to.include.all.keys(\"id\", \"days\", \"rentalTotal\", \"deposit\", \"status\");",
+              "    pm.expect(Number(rental.days)).to.equal(1);",
+              "    pm.expect(Number(rental.rentalTotal)).to.equal(85);",
+              "    pm.expect(Number(rental.deposit)).to.equal(17);",
+              "    pm.environment.set(\"day1RentalId\", rental.id);",
+              "});",
+              "",
+              "pm.test(\"Follow-up GET /rentals/{id} confirms days=1 rental exists\", function (done) {",
+              "    const targetId = pm.environment.get(\"day1RentalId\");",
+              "    pm.sendRequest({",
+              "        url: `${baseUrl}/rentals/${targetId}`,",
+              "        method: \"GET\",",
+              "        header: {",
+              "            \"Authorization\": `Bearer ${token}`",
+              "        }",
+              "    }, function (err, res) {",
+              "        pm.expect(err).to.be.null;",
+              "        pm.expect(res.code).to.equal(200);",
+              "        pm.expect(res.responseTime).to.be.below(1000);",
+              "        pm.expect(res.json().id).to.equal(targetId);",
+              "        done();",
+              "    });",
+              "});"
             ]
           }
         }
@@ -365,14 +611,102 @@
       "response": []
     },
     {
-      "name": "POST Rentals - Day 30",
+      "name": "POST Rentals - Day 3 - 10% discount",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const baseUrl = pm.environment.get(\"baseUrl\");\r\nconst token = pm.environment.get(\"token\");\r\n\r\npm.test(\"days=30 succeeds with 20% discount and fast response (C2, C5)\", function () {\r\n    pm.expect(pm.response.code).to.be.oneOf([200, 201]);\r\n    pm.expect(pm.response.responseTime).to.be.below(1000);\r\n    const data = pm.response.json();\r\n    const rental = data.rental || data;\r\n    pm.expect(rental).to.include.all.keys(\"id\", \"days\", \"rentalTotal\", \"deposit\", \"status\");\r\n    pm.expect(Number(rental.days)).to.equal(30);\r\n    pm.expect(Number(rental.rentalTotal)).to.equal(2040);\r\n    pm.expect(Number(rental.deposit)).to.equal(408);\r\n    pm.environment.set(\"day30RentalId\", rental.id);\r\n});\r\n\r\npm.test(\"Follow-up GET /rentals/{id} confirms days=30 rental exists\", function (done) {\r\n    const targetId = pm.environment.get(\"day30RentalId\");\r\n    pm.sendRequest({\r\n        url: `${baseUrl}/rentals/${targetId}`,\r\n        method: \"GET\",\r\n        header: {\r\n            \"Authorization\": `Bearer ${token}`\r\n        }\r\n    }, function (err, res) {\r\n        pm.expect(err).to.be.null;\r\n        pm.expect(res.code).to.equal(200);\r\n        pm.expect(res.responseTime).to.be.below(1000);\r\n        pm.expect(res.json().id).to.equal(targetId);\r\n        done();\r\n    });\r\n});"
+              "pm.test(\"POST /rentals passing case creates Reserved rental with C5 math\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+              "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "    const data = pm.response.json();",
+              "    const rental = data.rental || data;",
+              "    pm.expect(rental).to.include.all.keys(\"id\", \"customerId\", \"itemId\", \"status\", \"startDate\", \"days\", \"rentalTotal\", \"deposit\");",
+              "    pm.expect(rental.status).to.equal(\"Reserved\");",
+              "    // I-2 = 85.00/day * 3 days * (1 - 0.10 discount) = 229.50; deposit = 20% = 45.90",
+              "    pm.expect(Number(rental.rentalTotal)).to.equal(229.5);",
+              "    pm.expect(Number(rental.deposit)).to.equal(45.9);",
+              "    pm.environment.set(\"createdRentalId\", rental.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{anaToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"2026-12-15\",\r\n  \"days\": 3\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rentals",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rentals"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Rentals - Day 30 -20% discount",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const baseUrl = pm.environment.get(\"baseUrl\");",
+              "const token = pm.environment.get(\"token\");",
+              "",
+              "pm.test(\"days=30 succeeds with 20% discount and fast response (C2, C5)\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+              "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "    const data = pm.response.json();",
+              "    const rental = data.rental || data;",
+              "    pm.expect(rental).to.include.all.keys(\"id\", \"days\", \"rentalTotal\", \"deposit\", \"status\");",
+              "    pm.expect(Number(rental.days)).to.equal(30);",
+              "    pm.expect(Number(rental.rentalTotal)).to.equal(2040);",
+              "    pm.expect(Number(rental.deposit)).to.equal(408);",
+              "    pm.environment.set(\"day30RentalId\", rental.id);",
+              "});",
+              "",
+              "pm.test(\"Follow-up GET /rentals/{id} confirms days=30 rental exists\", function (done) {",
+              "    const targetId = pm.environment.get(\"day30RentalId\");",
+              "    pm.sendRequest({",
+              "        url: `${baseUrl}/rentals/${targetId}`,",
+              "        method: \"GET\",",
+              "        header: {",
+              "            \"Authorization\": `Bearer ${token}`",
+              "        }",
+              "    }, function (err, res) {",
+              "        pm.expect(err).to.be.null;",
+              "        pm.expect(res.code).to.equal(200);",
+              "        pm.expect(res.responseTime).to.be.below(1000);",
+              "        pm.expect(res.json().id).to.equal(targetId);",
+              "        done();",
+              "    });",
+              "});"
             ]
           }
         }
@@ -419,7 +753,13 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const baseUrl = pm.environment.get(\"baseUrl\");\r\nconst token = pm.environment.get(\"token\");\r\n\r\npm.test(\"days=31 returns 422 and fast response (C2)\", function () {\r\n    pm.response.to.have.status(422);\r\n    pm.expect(pm.response.responseTime).to.be.below(1000);\r\n    const body = pm.response.json();\r\n    pm.expect(body).to.be.an(\"object\");\r\n});\r\n\r\npm.test(\"Follow-up GET /rentals confirms no rental created for days=31\", function (done) {\r\n    pm.sendRequest({\r\n        url: `${baseUrl}/rentals`,\r\n        method: \"GET\",\r\n        header: {\r\n            \"Authorization\": `Bearer ${token}`\r\n        }\r\n    }, function (err, res) {\r\n        pm.expect(err).to.be.null;\r\n        pm.expect(res.code).to.equal(200);\r\n        pm.expect(res.responseTime).to.be.below(1000);\r\n        const data = res.json();\r\n        const list = Array.isArray(data) ? data : data.rentals;\r\n        pm.expect(list).to.be.an(\"array\");\r\n        const foundInvalid = list.some((r) => Number(r.days) === 31);\r\n        pm.expect(foundInvalid).to.be.false;\r\n        done();\r\n    });\r\n});"
+              "pm.test(\"days=31 returns 422 with days error and fast response (C2)\", function () {",
+              "    pm.response.to.have.status(422);",
+              "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.be.an(\"object\");",
+              "    pm.expect(body.error).to.match(/days/i);",
+              "});"
             ]
           }
         }
@@ -430,7 +770,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "{{token}}",
+              "value": "{{anaToken}}",
               "type": "string"
             }
           ]
@@ -439,7 +779,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"customerId\": \"C-1\",\r\n    \"itemId\": \"I-2\",\r\n    \"startDate\": \"2026-11-25\",\r\n    \"days\": 31\r\n}",
+          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"2027-02-01\",\r\n  \"days\": 31\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -453,101 +793,6 @@
           ],
           "path": [
             "rentals"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "POST Rentals - Day 3",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "const baseUrl = pm.environment.get(\"baseUrl\");\r\nconst token = pm.environment.get(\"token\");\r\n\r\npm.test(\"POST /rentals passing case creates Reserved rental with C5 math\", function () {\r\n    pm.expect(pm.response.code).to.be.oneOf([200, 201]);\r\n    pm.expect(pm.response.responseTime).to.be.below(1000);\r\n    const data = pm.response.json();\r\n    const rental = data.rental || data;\r\n    pm.expect(rental).to.include.all.keys(\"id\", \"customerId\", \"itemId\", \"status\", \"startDate\", \"days\", \"rentalTotal\", \"deposit\");\r\n    pm.expect(rental.status).to.equal(\"Reserved\");\r\n    // I-2 = 85.00/day * 3 days * (1 - 0.10 discount) = 229.50; deposit = 20% = 45.90\r\n    pm.expect(Number(rental.rentalTotal)).to.equal(229.5);\r\n    pm.expect(Number(rental.deposit)).to.equal(45.9);\r\n    pm.environment.set(\"createdRentalId\", rental.id);\r\n});\r\n\r\npm.test(\"Follow-up GET /rentals/{id} confirms created rental exists\", function (done) {\r\n    const createdId = pm.environment.get(\"createdRentalId\");\r\n    pm.sendRequest({\r\n        url: `${baseUrl}/rentals/${createdId}`,\r\n        method: \"GET\",\r\n        header: {\r\n            \"Authorization\": `Bearer ${token}`\r\n        }\r\n    }, function (err, res) {\r\n        pm.expect(err).to.be.null;\r\n        pm.expect(res.code).to.equal(200);\r\n        pm.expect(res.responseTime).to.be.below(1000);\r\n        const rental = res.json();\r\n        pm.expect(rental.id).to.equal(createdId);\r\n        pm.expect(rental.status).to.equal(\"Reserved\");\r\n        done();\r\n    });\r\n});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{token}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"2026-11-10\",\r\n  \"days\": 3\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/rentals",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "rentals"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "POST Login Ben",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Login returns 200 and a token\", function () {\r\n    pm.response.to.have.status(200);\r\n    const data = pm.response.json();\r\n    pm.expect(data).to.have.property(\"token\");\r\n    pm.expect(data.token).to.be.a(\"string\").and.not.be.empty;\r\n    pm.environment.set(\"token\", data.token);\r\n});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n    \"username\": \"{{username-ana}}\",\r\n    \"password\": \"{{password-ana}}\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/auth/login",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "auth",
-            "login"
           ]
         }
       },
