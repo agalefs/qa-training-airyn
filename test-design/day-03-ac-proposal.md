@@ -51,7 +51,7 @@
 * **AC-08 (Immutability After Return Finalization):**
   * **Given** a rental has already transitioned to the `Returned` state,
   * **When** a counter clerk or unauthorized API caller attempts to modify or add a damage charge on that closed rental,
-  * **Then** the system blocks the edit (read-only UI; HTTP `409 Conflict` / `403 Forbidden` on API).
+  * **Then** the system blocks the edit (read-only UI; HTTP `409 Conflict` for an authorized clerk, or `403 Forbidden` for an unauthorized caller). Authorization is checked first: a caller without the required role receives `403 Forbidden` regardless of the rental state.
 
 ---
 
