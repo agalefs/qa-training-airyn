@@ -48,10 +48,12 @@
   * **When** the return is saved,
   * **Then** the item's inventory status is set to `Maintenance` (not `Available`) so it cannot be rented out again until repaired.
 
-* **AC-08 (Immutability After Return Finalization):**
+* **AC-08 (Immutability After Return Finalization & Role Authorization):**
   * **Given** a rental has already transitioned to the `Returned` state,
-  * **When** a counter clerk or unauthorized API caller attempts to modify or add a damage charge on that closed rental,
-  * **Then** the system blocks the edit (read-only UI; HTTP `409 Conflict` / `403 Forbidden` on API).
+  * **When** an authorized counter clerk or API caller attempts to modify or add a damage charge on that closed rental,
+  * **Then** the UI keeps the damage fields read-only and the API rejects the state conflict with HTTP `409 Conflict`.
+  * **When** an API caller without the required role attempts to modify or add a damage charge on a rental,
+  * **Then** the API denies access with HTTP `403 Forbidden`.
 
 ---
 
@@ -83,7 +85,7 @@
 | **AC-06a** | Contractor `$0` deposit billed full `$120` damage | `TI-520-07` | Pilot contractor (`$0` dep) + `$120` damage billed on post-rental invoice (`DT`, `BVA`). | **Covered** |
 | **AC-06b** | Standard deposit (`$34`) `<` damage (`$120`) bills `$86` net due | `TI-520-08` | Retail (`$34` dep) + `$120` damage (`$86` due); exact tie `$34 = $34` (`DT`, `BVA`). | **Covered** |
 | **AC-07** | Item status set to `Maintenance` for `Mechanical` / `Total Loss` | `TI-520-09` | Return heavy item with `Total Loss`; verify item is blocked from new rentals in `RR-501` (`ST`, Integration). | **Covered** |
-| **AC-08** | Damage fields read-only once rental is `Returned` | `TI-520-10` | Attempt UI edit and direct API call to alter damage on a closed `Returned` rental (`ST`, Security/API). | **Covered** |
+| **AC-08** | Damage fields read-only once rental is `Returned` (`409` / `403`) | `TI-520-10` | Attempt UI edit and direct API call to alter damage on a closed `Returned` rental (`409`) and unauthorized role call (`403`) (`ST`, Security/API). | **Covered** |
 | *Gap* | *Monthly report inclusion (Change #4) for post-rental damage revenue* | *None yet* | *Pending confirmation on whether damage fees appear under per-item revenue in the Monthly Report.* | **No Test Yet** |
 
 ---
