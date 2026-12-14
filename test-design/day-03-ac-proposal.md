@@ -97,7 +97,7 @@
 >  
 > Excited to join the team and help get RentRight v1.5 ready for the contractor pilot!  
 >  
-> To keep **RR-520 (Damage charge on return)** simple for our two-week release, I drafted 8 proposed acceptance criteria and a short assumptions table (linked here). A few key defaults I assumed so dev and QA can move forward right away:  
+> To keep **RR-520 (Damage charge on return)** simple for our two-week release, I drafted 9 proposed acceptance criteria and a short assumptions table (linked here). A few key defaults I assumed so dev and QA can move forward right away:  
 > 1. Damage charges deduct from any held deposit first, billing the net balance on the invoice (full amount for `$0`-deposit contractor accounts) with 0% rental/promo discounts applied.  
 > 2. Clerks select one damage type (`Cosmetic`, `Mechanical`, `Missing Parts`, `Total Loss`) and enter `$0.01–$10,000.00`.  
 > 3. `Mechanical` or `Total Loss` moves the item to `Maintenance` instead of `Available`.  
