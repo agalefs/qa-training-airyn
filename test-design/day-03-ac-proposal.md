@@ -53,7 +53,7 @@
   * **When** an authorized counter clerk or API caller attempts to modify or add a damage charge on that closed rental,
   * **Then** the UI keeps the damage fields read-only and the API rejects the state conflict with HTTP `409 Conflict`.
   * **When** an API caller without the required role attempts to modify or add a damage charge on a rental,
-  * **Then** the API denies access with HTTP `403 Forbidden` (authorization is checked first, so an unauthorized caller receives `403 Forbidden` before state immutability is evaluated).
+  * **Then** the API denies access with HTTP `403 Forbidden`. Authorization is checked first: a caller without the required role gets `403 Forbidden` whatever the rental state.
 
 ---
 
