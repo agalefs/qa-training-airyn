@@ -24,6 +24,26 @@
               "});"
             ]
           }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "function futureDateUTC(daysAhead) {",
+              "  const d = new Date();",
+              "  d.setUTCHours(0, 0, 0, 0);",
+              "  d.setUTCDate(d.getUTCDate() + daysAhead);",
+              "  return d.toISOString().slice(0, 10);",
+              "}",
+              "",
+              "pm.collectionVariables.set(\"startDay0\", futureDateUTC(7));",
+              "pm.collectionVariables.set(\"startDay1\", futureDateUTC(10));",
+              "pm.collectionVariables.set(\"startDay3\", futureDateUTC(14));",
+              "pm.collectionVariables.set(\"startDay30\", futureDateUTC(20));",
+              "pm.collectionVariables.set(\"startDay31\", futureDateUTC(55));"
+            ]
+          }
         }
       ],
       "request": {
@@ -531,21 +551,23 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "pm.environment.unset(\"rentalCountBefore\");",
+              "",
               "const baseUrl = pm.variables.get(\"baseUrl\") || pm.environment.get(\"baseUrl\");",
               "const token = pm.variables.get(\"anaToken\") || pm.environment.get(\"anaToken\");",
               "",
               "pm.sendRequest({",
-              "    url: `${baseUrl}/rentals`,",
-              "    method: \"GET\",",
-              "    header: {",
-              "        \"Authorization\": `Bearer ${token}`",
-              "    }",
+              "  url: `${baseUrl}/rentals`,",
+              "  method: \"GET\",",
+              "  header: {",
+              "    \"Authorization\": `Bearer ${token}`",
+              "  }",
               "}, function (err, res) {",
-              "    if (!err && res.code === 200) {",
-              "        const data = res.json();",
-              "        const list = Array.isArray(data) ? data : data.rentals;",
-              "        pm.environment.set(\"rentalCountBefore\", list.length);",
-              "    }",
+              "  if (!err && res.code === 200) {",
+              "    const data = res.json();",
+              "    const list = Array.isArray(data) ? data : data.rentals;",
+              "    pm.environment.set(\"rentalCountBefore\", list.length);",
+              "  }",
               "});"
             ]
           }
@@ -566,7 +588,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"2026-12-15\",\r\n  \"days\": 0\r\n}",
+          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"{{startDay0}}\",\r\n  \"days\": 0\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -643,7 +665,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"2026-11-28\",\r\n  \"days\": 1\r\n}",
+          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"{{startDay1}}\",\r\n  \"days\": 1\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -701,7 +723,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"2026-12-15\",\r\n  \"days\": 3\r\n}",
+          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"{{startDay3}}\",\r\n  \"days\": 3\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -778,7 +800,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"customerId\": \"C-1\",\r\n    \"itemId\": \"I-2\",\r\n    \"startDate\": \"2026-11-30\",\r\n    \"days\": 30\r\n}",
+          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"{{startDay30}}\",\r\n  \"days\": 30\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -831,7 +853,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"2027-02-01\",\r\n  \"days\": 31\r\n}",
+          "raw": "{\r\n  \"customerId\": \"C-1\",\r\n  \"itemId\": \"I-2\",\r\n  \"startDate\": \"{{startDay31}}\",\r\n  \"days\": 31\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -849,6 +871,28 @@
         }
       },
       "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "startDay0",
+      "value": ""
+    },
+    {
+      "key": "startDay1",
+      "value": ""
+    },
+    {
+      "key": "startDay3",
+      "value": ""
+    },
+    {
+      "key": "startDay30",
+      "value": ""
+    },
+    {
+      "key": "startDay31",
+      "value": ""
     }
   ]
 }
