@@ -30,18 +30,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "function futureDateUTC(daysAhead) {",
-              "  const d = new Date();",
-              "  d.setUTCHours(0, 0, 0, 0);",
-              "  d.setUTCDate(d.getUTCDate() + daysAhead);",
-              "  return d.toISOString().slice(0, 10);",
-              "}",
-              "",
-              "pm.collectionVariables.set(\"startDay0\", futureDateUTC(7));",
-              "pm.collectionVariables.set(\"startDay1\", futureDateUTC(10));",
-              "pm.collectionVariables.set(\"startDay3\", futureDateUTC(14));",
-              "pm.collectionVariables.set(\"startDay30\", futureDateUTC(20));",
-              "pm.collectionVariables.set(\"startDay31\", futureDateUTC(55));"
+              ""
             ]
           }
         }
@@ -437,7 +426,7 @@
             "type": "text/javascript",
             "exec": [
               "const baseUrl = pm.environment.get(\"baseUrl\");",
-              "const token = pm.environment.get(\"token\");",
+              "const token = pm.environment.get(\"anaToken\");",
               "const invoiceRentalId = pm.environment.get(\"createdRentalId\") || pm.environment.get(\"id\");",
               "",
               "pm.test(\"GET /rentals/{{id}}/invoice returns 200, I1 fields, balance, and speed\", function () {",
@@ -563,10 +552,12 @@
               "    \"Authorization\": `Bearer ${token}`",
               "  }",
               "}, function (err, res) {",
-              "  if (!err && res.code === 200) {",
+              "  if (!err && res && res.code === 200) {",
               "    const data = res.json();",
               "    const list = Array.isArray(data) ? data : data.rentals;",
-              "    pm.environment.set(\"rentalCountBefore\", list.length);",
+              "    if (Array.isArray(list)) {",
+              "      pm.environment.set(\"rentalCountBefore\", list.length);",
+              "    }",
               "  }",
               "});"
             ]
@@ -907,6 +898,28 @@
         }
       },
       "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "function futureDateUTC(daysAhead) {\r",
+          "  const d = new Date();\r",
+          "  d.setUTCHours(0, 0, 0, 0);\r",
+          "  d.setUTCDate(d.getUTCDate() + daysAhead);\r",
+          "  return d.toISOString().slice(0, 10);\r",
+          "}\r",
+          "\r",
+          "pm.collectionVariables.set(\"startDay0\", futureDateUTC(7));\r",
+          "pm.collectionVariables.set(\"startDay1\", futureDateUTC(10));\r",
+          "pm.collectionVariables.set(\"startDay3\", futureDateUTC(14));\r",
+          "pm.collectionVariables.set(\"startDay30\", futureDateUTC(20));\r",
+          "pm.collectionVariables.set(\"startDay31\", futureDateUTC(55));"
+        ],
+        "type": "text/javascript"
+      }
     }
   ],
   "variable": [
